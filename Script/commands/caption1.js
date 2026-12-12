@@ -9,7 +9,7 @@ module.exports = {
     role: 0,
     countDown: 2,
     category: "fun",
-    guide: { en: "caption / sad caption লিখলেই আসবে" }
+    guide: { en: "caption / sad / caption / লিখলেই আসবে" }
   },
   onStart: async function () {
     const cacheDir = path.join(__dirname, "cache");
