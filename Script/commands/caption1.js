@@ -4,12 +4,12 @@ const path = require("path");
 module.exports = {
   config: {
     name: "caption1",
-    version: "3.0.0",
+    version: "3.0.2",
     author: "𝚁𝙰𝚈𝙷𝙰𝙽-𝙸𝚂𝙻𝙰𝙼-𝚁𝚄𝙱𝙻𝙴",
     role: 0,
     countDown: 2,
     category: "fun",
-    guide: { en: "Auto Sad Caption Reply - 𝚁𝙰𝚈𝙷𝙰𝙽-𝙸𝚂𝙻𝙰𝙼-𝚁𝚄𝙱𝙻𝙴" }
+    guide: { en: "caption / sad caption লিখলেই আসবে" }
   },
   onStart: async function () {
     const cacheDir = path.join(__dirname, "cache");
@@ -19,13 +19,30 @@ module.exports = {
   onChat: async function ({ api, event }) {
     try {
       if (!event.body) return;
+      if (event.senderID == api.getCurrentUserID()) return;
+
       const body = event.body.toLowerCase().trim();
-      const triggerWords = ["caption", "ক্যাপশন", "স্যাড", "sad", "কষ্ট"];
-      const matched = triggerWords.some(word => body.includes(word));
+
+      // ===== বসের দেওয়া ট্রিগার - এইগুলা লিখলেই আসবে =====
+      const triggers = [
+        "caption",
+        "sad caption",
+        "sad",
+        "ক্যাপশন",
+        "স্যাড ক্যাপশন",
+        "স্যাড",
+        "কষ্টের ক্যাপশন",
+        "koster caption"
+      ];
+
+      // body তে এই শব্দগুলা থাকলেই চলবে
+      let matched = false;
+      for (const t of triggers) {
+        if (body.includes(t)) { matched = true; break; }
+      }
       if (!matched) return;
 
       const captions = [
-        // ===== আগের লাইনগুলা =====
         `😅💔 এমন কি ভুল করলাম আমি যে..? আপনি আমার সাথে কথা বলাই বন্ধ..? করে দিলেন...? 😅💔`,
         `😅❤️‍🩹 যোগাযোগ আর কখনোই হবে না শুধু মনে থাকবে আমাদেরও একটা মায়ার সম্পর্ক ছিলো..!!😅❤️‍🩹`,
         `💔😔 নাহ আমি তাকে পাওয়ার আশা কখনোই ছাড়বো নাহ আমি তাকে অনেক বেশি ভালো বাসি..💔😔`,
@@ -41,7 +58,6 @@ module.exports = {
         `😔🥀 ভালোবেসেছিলাম আবেগ দিয়ে...!🫶🥰 সে আমাকে কষ্ট দিয়ে চলে গেল বিবেক খাটিয়ে....!😔😔😓`,
         `🫂 কার জন্য কাঁদো...😅 কার জন্য এতো মায়া..❤️‍🩹 এ শহরে আপন বলতে...😔 শুধু নিজের ছায়া..!!🫂`,
         `💔😅 পৃথিবীটা আজ.... 🤕 😅___মিথ্যে মায়াতে ভরা...! 💔😅 ____😅তাইতো পৃথিবীর মানুষ আজ...! ?.......অভিনয়ের সেরা. …..!💔😅`,
-        `😁 ফুল সুন্দর গাছে 👍🌸 মাgi সুন্দর টিকটকে 🫵 শাওয়ার নাই ঠিকানা জামাই খুজে মাওলানা 🤟কি মামা ঠিক আছে তো😁`,
         `😅💝 ছাইরা দিছি শখের মানুষ....!😅💝 ছাইরা দিছি আসা... 😅💔`,
         `😅🖤 আমার জীবনে.,আর না আসুক...😅🖤 কারোর মিথ্যা ভালোবাসা.. 💔❤️‍🩹😅`,
         `🥺💘 কতদিন হয়ে গেলো..🥺 .......দেখি নাহ তার ছায়া!!!!!!! ...._সে আমায় ভুলে গেলেও...!!! 💔💘 ,,,,আমি ভুলি নাই তার মায়া 🥺!`,
@@ -92,8 +108,6 @@ module.exports = {
         `🥀💔 রায়হান আজও অপেক্ষা করে... যদিও ফেরার সম্ভাবনা নেই...!`,
         `😔 ভেতরে হাজারটা কষ্ট নিয়ে মানুষ বাইরে হাসতে শিখে যায়...!`,
         `🥹💔 যে মানুষটা একদিন সব ছিলো... আজ সে শুধু স্মৃতি...!`,
-
-        // ===== 🆕 নতুন ৫০টা লাইন - 𝚁𝙰𝚈𝙷𝙰𝙽-𝙸𝚂𝙻𝙰𝙼-𝚁𝚄𝙱𝙻𝙴 =====
         `😔💔 রায়হানের মনটা আজকে ভীষণ খারাপ... যাকে সবচেয়ে বেশি চাইছিলো, সেই মানুষটাই আজ দূরে...!`,
         `🥀🙂 কেউ জানে না রায়হান রাতে কতবার কেঁদে ঘুমায়... দিনে শুধু হাসির অভিনয় করে...!`,
         `💔😅 ভালোবাসা দিয়ে কি হবে...? দিন শেষে সবাই ছেড়ে যায়, এটাই বাস্তব...!`,
@@ -150,7 +164,7 @@ module.exports = {
       const randomCaption = captions[Math.floor(Math.random() * captions.length)];
       const randomReaction = reactions[Math.floor(Math.random() * reactions.length)];
       try { api.setMessageReaction(randomReaction, event.messageID, () => {}, true); } catch {}
-      return api.sendMessage(`👑𝆠፝𝐑𝐀𝐘𝐇𝐀𝐍-𝐈𝐒𝐋𝐀𝐌-𝐑𝐔𝐁𝐋𝐄 👑 ${randomCaption}`, event.threadID);
-    } catch (e) { console.log(e); }
+      return api.sendMessage(`👑𝆠፝𝐑𝐀𝐘𝐇𝐀𝐍-𝐈𝐒𝐋𝐀𝐌-𝐑𝐔𝐁𝐋𝐄 👑 ${randomCaption}`, event.threadID, event.messageID);
+    } catch (e) { console.log("CAPTION ERROR:", e); }
   }
 };
